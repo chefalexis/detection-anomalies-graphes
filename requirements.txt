@@ -1,0 +1,7 @@
+neo4j>=5.0
+pandas
+numpy
+networkx
+scikit-learn
+matplotlib
+jupyter
