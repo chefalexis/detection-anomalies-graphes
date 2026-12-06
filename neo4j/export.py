@@ -1,4 +1,3 @@
-
 """Export des données prétraitées en CSV pour Neo4j.
 Entrée :
     data/preprocessed/games.parquet
