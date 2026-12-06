@@ -1,4 +1,4 @@
-// Contrôles (L3), lecture seule. Exécutés par neo4j/checks.py, qui compare aux tables Parquet.
+// Contrôles, lecture seule. Exécutés par neo4j/checks.py, qui compare aux tables Parquet.
 
 // @noeuds_player
 MATCH (p:Player) RETURN count(p) AS n;
