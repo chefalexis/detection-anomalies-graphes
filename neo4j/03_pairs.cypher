@@ -1,11 +1,11 @@
-// Agrégats de paires : une relation (u)-[:PAIR]->(v) par paire non orientée {u, v}, avec u.hid < v.hid.
+// Agrégats de paires (L3) : une relation (u)-[:PAIR]->(v) par paire non orientée {u, v}, avec u.hid < v.hid.
 // Définitions du préenregistrement, section 2 (valeurs vues du côté de u) :
 //   n        nombre de parties de la paire
 //   s_u      part des points de u
 //   a        |2 s_u − 1|
 //   d_u      somme des rd de u contre v (rd NULL compté comme 0 : w_rd et b_rd valent 0 et rd_absent = true)
 //   burst24  nombre maximal de parties sur une fenêtre glissante [t ; t + 24 h], bornes incluses
-//   E        moyenne de e = 1 / (1 + 10^((Elo_v − Elo_u)/400)), Elo du moment . forlule de l elo
+//   E        moyenne de e = 1 / (1 + 10^((Elo_v − Elo_u)/400)), Elo du moment
 //   z        (s_u − E) / sqrt(max(E(1 − E), 10⁻⁴) / n)
 // Les relations PAIR existantes sont d'abord supprimées : le fichier peut être relancé.
 

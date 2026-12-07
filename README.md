@@ -27,6 +27,10 @@ Exemple : une transaction au montant tout à fait normal peut faire partie d'un 
 
 Chaque dossier contient un `README.md` qui détaille ce qu'on y met.
 
+**Données Lichess (branche `lichess`)** : les données ne sont pas sur GitHub. Chacun les régénère chez lui
+avec le code du dépôt et le sel reçu en privé. Marche à suivre :
+[`data/README.md` → Récupérer les données Lichess](data/README.md#récupérer-les-données-lichess).
+
 ## Démarrer
 
 ```bash

@@ -16,3 +16,20 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Lichess (L1) : données personnelles et étiquettes, jamais versionnées
+data/private/
+data/labels/
+data/truth/
+*.jsonl.gz
+
+# L3 : CSV d'import Neo4j (pseudonymisés, recréés par neo4j/export.py) et jars des plugins
+data/neo4j_import/
+neo4j/plugins/*.jar
+
+# L4 : graphes injectés (recréés par python -m injection.run) ; la vérité terrain data/truth/ est déjà ignorée
+data/injected/
+
+# L5 : scores des détecteurs et sorties GDS (recréés par strategies/executer.py et neo4j/)
+data/scores/
+data/gds/

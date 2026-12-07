@@ -23,13 +23,27 @@ IMPORT = RACINE / "data" / "neo4j_import"
 RESULTATS = RACINE / "results" / "neo4j"
 CONTENEUR = "lichess-neo4j"
 BOLT = "bolt://localhost:7687"
-STORES = ("g1", "test")
-ECHANTILLON_DU_STORE = {}
+STORES = ("g1", "g2", "g3", "test")
+ECHANTILLON_DU_STORE = {"g1": "G1", "g2": "G2", "g3": "G3"}
+# Store « test » : un graphe injecté (L4), passé par --source. Seuls les dossiers de data/injected/ sont
+# acceptés (liste blanche) : jamais la vérité terrain, les étiquettes ni les pseudonymes.
+SOURCES_AUTORISEES = RACINE / "data" / "injected"
+NOM_TEST = "test"
+
+
+def source_test(source) -> Path:
+    s = Path(source).resolve()
+    if not s.is_relative_to(SOURCES_AUTORISEES.resolve()):
+        raise SystemExit(f"--source refusé : seuls les dossiers de data/injected/ sont acceptés ({source})")
+    if not ((s / "games.parquet").exists() and (s / "plies.parquet").exists()):
+        raise SystemExit(f"--source : games.parquet ou plies.parquet absent dans {source}")
+    return s
 
 # Schéma attendu : toute autre clé, étiquette ou type est une fuite (étiquettes, vérité terrain…).
 CLES_AUTORISEES = {
     "Player": {"hid", "n_games", "elo_med"},
-    "PLAYED": {"gid", "t", "res", "w_elo", "b_elo", "w_rd", "b_rd", "rd_absent", "base", "inc", "term", "tourn"},
+    "PLAYED": {"gid", "t", "res", "w_elo", "b_elo", "w_rd", "b_rd", "rd_absent", "base", "inc", "term", "tourn",
+               "plies"},
     "PAIR": {"n", "s_u", "a", "d_u", "burst24", "E", "z"},
 }
 CLES_INTERDITES = {"classe", "marque", "ferme", "absent", "sain", "tosViolation", "disabled", "createdAt", "title",
@@ -150,3 +164,21 @@ def taille_store() -> dict:
         octets, chemin = ligne.split("\t")
         tailles[chemin.rsplit("/", 2)[-2]] = int(octets)
     return tailles
+
+
+def sans_veille():
+    """Contexte : empêche la veille automatique de Windows pendant un long calcul (rétabli à la sortie)."""
+    import contextlib
+
+    @contextlib.contextmanager
+    def _ctx():
+        if os.name != "nt":
+            yield
+            return
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
+        try:
+            yield
+        finally:
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
+    return _ctx()

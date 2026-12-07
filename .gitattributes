@@ -1,0 +1,6 @@
+# Fins de ligne des scripts de reproduction (L1b)
+*.ps1 text eol=crlf
+*.sh  text eol=lf
+
+# Préenregistrement figé : aucune conversion de fin de ligne, pour que son SHA-256 reste celui du commit L0
+docs/preregistration.md -text

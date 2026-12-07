@@ -1,17 +1,53 @@
+# Neo4j pour le projet Lichess — une seule base active à la fois, un volume (« store ») par jeu de données.
+# Adapté du projet antérieur du groupe (projet_sujet3_P1-P3, commit 748d83c) : versions figées, mot de
+# passe pris dans .env, mémoire réglée, arrêt propre, un volume par jeu.
+#
+#   NEO4J_STORE choisit le volume de données : g1 | g2 | g3 | test   (défaut : g1)
+#   (Community Edition = une seule base utilisateur ; un volume par jeu isole les jeux et permet
+#    `neo4j-admin database import full` sur chacun).
+#
+# Usage normal : python neo4j/import.py --store g1   (export, import, contraintes, PAIR, contrôles)
+# Usage manuel : $env:NEO4J_STORE="g1"; docker compose up -d      (PowerShell)
+#                NEO4J_STORE=g1 docker compose up -d                (bash)
+#
+# Isolement : le SEUL dossier de données monté est data/neo4j_import (lecture seule), qui ne contient
+# que des CSV pseudonymisés (hid, gid) écrits par neo4j/export.py. Les dossiers des étiquettes, des
+# pseudonymes, de la vérité terrain et des tables de travail ne sont JAMAIS montés (tests/test_isolation.py).
+
+name: lichess
+
 services:
   neo4j:
-    image: neo4j:5
-    container_name: neo4j-anomalies
+    # Version figée, comme dans le projet antérieur. GDS 2026.10.x est compatible avec Neo4j 2026.10.
+    image: neo4j:${NEO4J_IMAGE_TAG:-2026.10.1-community-trixie}
+    container_name: lichess-neo4j
+    # Laisse à Neo4j le temps de s'arrêter proprement (avec 10 s, `docker compose stop` le tuait).
+    stop_grace_period: 2m
     ports:
-      - "7474:7474"   # interface web
-      - "7687:7687"   # connexion Bolt (Python)
+      - "7474:7474"   # navigateur
+      - "7687:7687"   # Bolt (driver Python)
     environment:
-      - NEO4J_AUTH=neo4j/password
-      - NEO4J_PLUGINS=["apoc", "graph-data-science"]
-      - NEO4J_dbms_security_procedures_unrestricted=apoc.*,gds.*
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?NEO4J_PASSWORD manquant dans .env (voir .env.example)}"
+      NEO4J_PLUGINS: '["apoc", "graph-data-science"]'
+      NEO4J_dbms_security_procedures_unrestricted: "gds.*,apoc.*"
+      # Mémoire (Docker Desktop : ~11,5 Gio). 4G de tas (projections GDS) + 3G de cache de pages.
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP:-4G}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-4G}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-3G}
+      # Plafond de mémoire d'une transaction (protège contre une requête mal bornée).
+      NEO4J_db_memory_transaction_total_max: ${NEO4J_TX_MAX:-2G}
     volumes:
-      - neo4j_data:/data
-      - ./data/processed:/import
+      # Stores dans des volumes Docker nommés (système de fichiers de la VM WSL2), plus rapides
+      # qu'un dossier Windows monté.
+      - store_data:/data
+      - store_logs:/logs
+      # Code des plugins (jars APOC et GDS, ignorés par Git) : pas de données.
+      - ./neo4j/plugins:/plugins
+      # Seul montage de données, en lecture seule.
+      - ./data/neo4j_import:/import:ro
 
 volumes:
-  neo4j_data:
+  store_data:
+    name: lichess_${NEO4J_STORE:-g1}_data
+  store_logs:
+    name: lichess_${NEO4J_STORE:-g1}_logs

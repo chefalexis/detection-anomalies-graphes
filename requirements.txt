@@ -5,3 +5,9 @@ networkx
 scikit-learn
 matplotlib
 jupyter
+duckdb
+pyarrow
+huggingface_hub
+python-dotenv
+pytest
+requests
