@@ -1,27 +1,19 @@
-# strategies/ — Stratégies de détection
+# Stratégies de détection
 
-**Une stratégie = un fichier.** Chaque stratégie attribue un **score d'anomalie** à chaque objet (plus le score est élevé, plus l'objet est suspect).
+Ce dossier accueillera les méthodes qui classent les joueurs ou les paires de joueurs du plus au moins suspect. Aucun détecteur n'y est encore implémenté.
 
-## Fichiers prévus
+## À faire
 
-| Fichier | Information utilisée |
-|---|---|
-| `proprietes.py` | Uniquement les **propriétés** des objets (montants, dates, attributs…). |
-| `structure.py` | Uniquement la **structure** du graphe (degré, voisinage, triangles, cycles, chemins…). |
-| `combinee.py` | Les **deux** à la fois. |
+Choisir d'abord ce que l'on évalue : un joueur ou une paire. Toutes les méthodes devront classer les mêmes objets.
 
-## Interface commune
+Comparer au moins deux approches :
 
-Pour que `experiments/` puisse comparer les stratégies, elles exposent toutes la même fonction :
+- **Propriétés** : utiliser les Elo, les résultats ou la longueur des parties.
+- **Structure** : utiliser les adversaires, les rencontres répétées et le voisinage dans le graphe.
+- **Combinaison**, si utile : réunir les deux types d'informations.
 
-```python
-def score(driver, params: dict) -> pandas.DataFrame:
-    """Retourne un DataFrame avec les colonnes : id, score."""
-```
+Chaque méthode devra produire un identifiant et un score, avec une explication simple de son calcul. Plus le score sera élevé, plus l'objet sera considéré comme suspect.
 
-## À documenter dans chaque fichier
+Le nombre d'adversaires reste une information structurelle, même s'il est stocké dans un tableau. Les étiquettes indiquant les anomalies serviront uniquement à l'évaluation, pas au calcul des scores.
 
-En tête de fichier, préciser :
-- quelles informations sont utilisées ;
-- comment elles sont combinées pour obtenir le score ;
-- les paramètres et leurs valeurs par défaut.
+La suite du projet est décrite dans le [journal](../JOURNAL.md).

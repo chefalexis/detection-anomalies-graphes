@@ -1,24 +1,15 @@
-# results/ — Résultats
+# Résultats
 
-Ce dossier contient les sorties des expériences : **CSV** de mesures et **graphiques**.
+Ce dossier accueillera les résultats des expériences. Aucun tableau de comparaison ni graphique de détection n'y est encore publié.
 
-## Nommage
+## À produire
 
-```
-results/
-├── AAAA-MM-JJ_<experience>.csv
-└── figures/
-    └── <experience>_<mesure>.png
-```
+- Des fichiers CSV avec la méthode, les paramètres, la graine aléatoire et les mesures obtenues.
+- Quelques graphiques montrant les anomalies retrouvées, les fausses alertes, la qualité du classement et le temps de calcul.
+- Une courte analyse expliquant quand la structure du graphe aide, quand elle apporte peu et pourquoi certaines méthodes échouent.
 
-Exemple : `2026-12-08_taille-graphe.csv`, `figures/taille-graphe_rappel.png`.
+Présenter les moyennes et les écarts entre répétitions. Les résultats devront être générés par les scripts du dossier `experiments/`, sans correction manuelle des chiffres.
 
-## Colonnes attendues dans les CSV
+Les temps d'import Neo4j décrivent la préparation de la base ; ils ne remplacent pas une évaluation des détecteurs.
 
-`strategie, graine, taille, densite, proportion_anomalies, bruit, precision, rappel, auc, precision_at_k, temps_s`
-
-On peut ajouter des colonnes au besoin. On n'en retire pas.
-
-## Règle
-
-Un résultat **n'est jamais modifié à la main** : il est toujours produit par un script de `experiments/`.
+Voir le [journal](../JOURNAL.md) pour les prochaines étapes.

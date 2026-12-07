@@ -1,58 +1,32 @@
-# Détecter des anomalies à partir de la structure d'un graphe
+# Détection d'anomalies dans un graphe Lichess
 
-Projet de groupe (Sujet 3). Le but est d'étudier **dans quelles conditions la structure d'un graphe aide à détecter des anomalies** que les propriétés des objets ne suffisent pas à révéler.
+Projet de groupe — Sujet 3. Nous cherchons à comprendre **quand les relations entre joueurs aident à détecter des comportements inhabituels**, en complément de leurs statistiques individuelles.
 
-Exemple : une transaction au montant tout à fait normal peut faire partie d'un **cycle** d'argent (A → B → C → A). Ce cycle ne se voit que dans le graphe.
+Nous utilisons des parties d'échecs Lichess. Par exemple, deux joueurs qui s'affrontent très souvent avec des victoires presque toujours du même côté peuvent former une paire à étudier. Cela ne constitue pas, à lui seul, une preuve de triche.
 
-## Ce qu'on doit produire
+## Ce qui a été fait
 
-1. **Choisir et préparer un jeu de données** dont les objets sont reliés entre eux (entités, attributs, relations).
-2. **Construire le Property Graph dans Neo4j** : types de nœuds et de relations, propriétés, contraintes, index.
-3. **Définir précisément ce qu'est une anomalie** pour notre problème.
-4. **Écrire au moins 2 stratégies de détection** : une fondée sur les **propriétés**, une sur la **structure**, et éventuellement une qui **combine** les deux. Chaque stratégie produit un score ou un classement.
-5. **Comparer ces stratégies** sur des anomalies connues ou injectées. On mesure le rappel, les faux positifs et les faux négatifs, la qualité du classement et le temps d'exécution.
-6. **Faire varier le graphe** : taille, densité, distribution des degrés, communautés, proportion d'anomalies, bruit.
-7. **Conclure** : quand la structure apporte-t-elle vraiment une information utile ?
+- Préparation de l'échantillon **G1** : 250 835 parties de blitz de septembre 2025, 55 381 joueurs et 225 833 paires de joueurs.
+- Mise à disposition de quatre fichiers Parquet : parties, joueurs, paires et nombres de demi-coups. Les identifiants sont pseudonymisés.
+- Définition du modèle Neo4j : un nœud `Player` par joueur, une relation `PLAYED` par partie et une relation `PAIR` pour regrouper les rencontres entre deux joueurs.
+- Écriture des scripts d'export, d'import, de calcul des agrégats et de contrôle du graphe.
 
-## Organisation du dépôt
+## État actuel et suite
 
-| Dossier / fichier | Contenu |
+Les données G1 et les scripts Neo4j sont présents sur `main`. Les scripts de préparation des données et une configuration Docker adaptée se trouvent sur `lichess-data-neo4j` : leur intégration reste à terminer pour rendre l'ensemble reproductible.
+
+Les détecteurs, les expériences comparatives et leurs résultats restent à réaliser. Il faudra définir les anomalies recherchées, comparer des scores fondés sur les propriétés et sur les relations, puis faire varier les conditions d'expérience.
+
+Les étapes sont expliquées simplement dans le [journal de bord](JOURNAL.md).
+
+## Où trouver les informations
+
+| Dossier | Contenu |
 |---|---|
-| [`data/`](data/) | Scripts de téléchargement ou de génération des données. **Pas de gros fichiers** (ils sont ignorés par Git). |
-| [`neo4j/`](neo4j/) | Scripts Cypher : contraintes, index, import. |
-| [`strategies/`](strategies/) | Une stratégie de détection par fichier (propriétés, structure, combinée). |
-| [`experiments/`](experiments/) | Protocole expérimental, injection d'anomalies, mesures. |
-| [`results/`](results/) | CSV de résultats et graphiques. |
-| [`JOURNAL.md`](JOURNAL.md) | Journal de bord du groupe : avancées, décisions, blocages. |
+| [Données](data/processed/READEME.md) | Fichiers G1, contenu et limites |
+| [Neo4j](neo4j/README.md) | Modèle et scripts disponibles |
+| [Stratégies](strategies/README.md) | Détecteurs à développer |
+| [Expériences](experiments/README.md) | Comparaisons à mettre en place |
+| [Résultats](results/README.md) | Mesures et graphiques à produire |
 
-Chaque dossier contient un `README.md` qui détaille ce qu'on y met.
-
-## Démarrer
-
-```bash
-git clone <url-du-depot>
-cd detection-anomalies-graphe
-
-# Lancer Neo4j en local (Docker requis)
-docker compose up -d
-# Interface : http://localhost:7474  (identifiants : neo4j / password)
-
-# Environnement Python
-python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-## Règles de travail
-
-- **Une branche par tâche** (`data/import-transactions`, `strategie/degre`…), puis une *pull request* relue par un autre membre avant de fusionner dans `main`.
-- **Toute décision va dans le `JOURNAL.md`**, même si elle a été prise sur le canal de discussion.
-- **Tout doit être reproductible** : on doit pouvoir régénérer les données, reconstruire la base Neo4j et relancer une expérience avec un script.
-- Les résultats indiquent toujours **la graine aléatoire et les paramètres** utilisés.
-
-## Membres
-
-| Nom | Rôle principal |
-|---|---|
-| … | … |
-| … | … |
-| … | … |
+Pour chaque expérience, nous conserverons les paramètres et la graine aléatoire afin de pouvoir la relancer.
